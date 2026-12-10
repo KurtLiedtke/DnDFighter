@@ -3,16 +3,16 @@ using UnityEngine.UI; // Required to access the Slider component
 
 public class HealthBar : MonoBehaviour
 {
-    public Slider slider;
+   [SerializeField] private Image image;
 
-    public void SetMaxHealth(float health)
+    public void SetMaxHealth()
     {
-        slider.maxValue = health;
-        slider.value = health;
+        
+        image.fillAmount = 1;
     }
 
     public void SetHealth(float health)
     {
-        slider.value = health;
+        image.fillAmount = health;
     }
 }

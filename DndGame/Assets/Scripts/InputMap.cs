@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class InputMap : MonoBehaviour
 {
@@ -22,13 +23,19 @@ public class InputMap : MonoBehaviour
     public Vector2 GetMovementInput()
     {
         Vector2 movementInput = gameInput.Player.Move.ReadValue<Vector2>();
-
-
         return movementInput.normalized;
+    }
+
+    public Vector2 GetMousePosition()
+    {
+        
+        Vector2 screenPos = Mouse.current.position.ReadValue();//gameInput.Player.Mouse.ReadValue<Vector2>();
+        return Camera.main.ScreenToWorldPoint(new Vector2(screenPos.x, screenPos.y));
     }
 
     private void MouseClick()
     {
+        // Debug.Log("MOUSE");
         MouseClickEvent?.Invoke();
     }
 

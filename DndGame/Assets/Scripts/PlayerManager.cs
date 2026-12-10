@@ -4,24 +4,29 @@ public class PlayerManager : MonoBehaviour
 {
     [SerializeField] private PlayerMovement[] playerPrefab;
     [SerializeField] private PlayerHealth[] playerHealths;
+    [SerializeField] private PlayerInteractions[] playerInteractions; 
     [SerializeField] private Transform[] playerFollowPoints;
     InputMap inputMap;
 
     int playerIndex = 0;
     int deadPlayers = 0;
     private bool isFollowing = false;
+    [SerializeField] private bool inCombat = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         inputMap = InputMap.Instance;
         inputMap.NextPlayerEvent += NextPlayer;
         inputMap.FollowEvent += FollowPlayer;
+        inputMap.MouseClickEvent += Clicked;
         playerPrefab[playerIndex].SetActive(true);
+        playerInteractions[playerIndex].SetActive(true);
         playerHealths[playerIndex].OnDeath += AmountDead;
         // The rest should be false
         for (int i = 1; i < playerPrefab.Length; i++)
         {
             playerPrefab[i].SetActive(false);
+            playerInteractions[i].SetActive(false);
         }
     }
 
@@ -30,6 +35,7 @@ public class PlayerManager : MonoBehaviour
         if(isFollowing) return;
 
         playerPrefab[playerIndex].SetActive(false);
+        playerInteractions[playerIndex].SetActive(false);
         playerIndex = (playerIndex + 1) % playerPrefab.Length;
         //
         int count = 0;
@@ -38,17 +44,26 @@ public class PlayerManager : MonoBehaviour
             count++;
             playerIndex = (playerIndex + 1) % playerPrefab.Length;         
         }
+        if(playerHealths[playerIndex].IsPlayerDead()) Debug.Log("This playa dead "+count);
+        playerPrefab[playerIndex].GrabCamera();
         playerPrefab[playerIndex].SetActive(true);
+        playerInteractions[playerIndex].SetActive(true);
     }
 
     void FollowPlayer()
     {
+        if(inCombat) return;
         isFollowing = !isFollowing;
         playerPrefab[0].SetActive(true);
         for (int i = 1; i < playerPrefab.Length; i++)
         {
             playerPrefab[i].SetActive(false);
         }
+    }
+
+    void Clicked()
+    {
+        //playerHealths[playerIndex].Hit(1);
     }
 
     void Update()
